@@ -591,3 +591,729 @@ if (enquiryForm) {
   onScrollTick();
 })();
 
+/* ==========================================================================
+   CleanMax-Cloned Animation Engine (GSAP + ScrollTrigger + Flip + Lenis)
+   Pure Vanilla JS / No Node or React dependencies
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const isReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasGSAP = typeof window.gsap !== 'undefined';
+  const hasST = typeof window.ScrollTrigger !== 'undefined';
+  const hasFlip = typeof window.Flip !== 'undefined';
+
+  if (hasGSAP && hasST) {
+    gsap.registerPlugin(ScrollTrigger);
+    if (hasFlip) gsap.registerPlugin(Flip);
+  }
+
+  /* --- A. Dual Diagonal Arrow Swap (.btn-icon-wrap, CleanMax a / a-2) --- */
+  function initDualButtonIcons() {
+    const iconTargets = document.querySelectorAll(
+      '.button, .nav-quote, .circle-link > span, .text-link, .hero-track-pill .track-btn, .footer-track, .utility a'
+    );
+    iconTargets.forEach((el) => {
+      if (el.dataset.dualIconInit === '1') return;
+      const svgs = [...el.querySelectorAll('svg.icon')].filter((svg) => {
+        const use = svg.querySelector('use');
+        return use && (use.getAttribute('href') === '#i-ne' || use.getAttribute('xlink:href') === '#i-ne');
+      });
+      if (!svgs.length) return;
+      svgs.forEach((svg) => {
+        if (svg.closest('.btn-icon-wrap')) return;
+        const wrap = document.createElement('span');
+        wrap.className = 'btn-icon-wrap';
+        wrap.setAttribute('aria-hidden', 'true');
+
+        const primary = document.createElement('span');
+        primary.className = 'btn-icon';
+        const clone = document.createElement('span');
+        clone.className = 'btn-icon is-abso';
+
+        const svgClone = svg.cloneNode(true);
+        svg.parentNode.insertBefore(wrap, svg);
+        primary.appendChild(svg);
+        clone.appendChild(svgClone);
+        wrap.appendChild(primary);
+        wrap.appendChild(clone);
+      });
+      el.dataset.dualIconInit = '1';
+    });
+  }
+
+  /* --- B. Sliding Nav Link Underlines (CleanMax a-15 / a-16) --- */
+  function initNavUnderlines() {
+    if (window.innerWidth <= 850) return;
+    const links = document.querySelectorAll('#navigation > a:not(.nav-quote), .nav-drop-btn');
+    links.forEach((link) => {
+      if (link.querySelector('.als-link-underline')) return;
+      const ul = document.createElement('span');
+      ul.className = 'als-link-underline';
+      ul.setAttribute('aria-hidden', 'true');
+      link.classList.add('als-has-underline');
+      link.appendChild(ul);
+
+      const isActive = link.classList.contains('active');
+      if (hasGSAP) {
+        gsap.set(ul, { xPercent: isActive ? 0 : -110, opacity: 1 });
+        link.addEventListener('mouseenter', () => {
+          gsap.killTweensOf(ul);
+          gsap.fromTo(
+            ul,
+            { xPercent: -110, opacity: 1 },
+            { xPercent: 0, duration: 0.38, ease: 'power2.out' }
+          );
+        });
+        link.addEventListener('mouseleave', () => {
+          if (link.classList.contains('active')) return;
+          gsap.killTweensOf(ul);
+          gsap.to(ul, {
+            xPercent: 110,
+            duration: 0.34,
+            ease: 'power2.in',
+            onComplete: () => gsap.set(ul, { xPercent: -110 })
+          });
+        });
+      }
+    });
+  }
+
+  /* --- C. Lenis Smooth Scroll + ScrollTrigger Sync --- */
+  function initLenis() {
+    if (isReducedMotion || typeof window.Lenis === 'undefined') return;
+    const lenis = new Lenis({
+      smoothWheel: true,
+      lerp: 0.1,
+      wheelMultiplier: 1
+    });
+    window.lenis = lenis;
+
+    if (hasGSAP && hasST) {
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => {
+        lenis.raf(time * 1000);
+      });
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      const raf = (t) => {
+        lenis.raf(t);
+        requestAnimationFrame(raf);
+      };
+      requestAnimationFrame(raf);
+    }
+
+    // Smooth back-to-top & hash anchors via Lenis
+    document.querySelectorAll('.back-top, .btn-float-top').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        lenis.scrollTo(0, { duration: 1.1 });
+      });
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      const id = anchor.getAttribute('href');
+      if (!id || id === '#') return;
+      anchor.addEventListener('click', (e) => {
+        const target = document.querySelector(id);
+        if (target) {
+          e.preventDefault();
+          lenis.scrollTo(target, { offset: -90, duration: 1.0 });
+        }
+      });
+    });
+
+    // Sync Lenis pause/resume with mobile navigation drawer
+    const navEl = document.querySelector('#navigation');
+    if (navEl && 'MutationObserver' in window) {
+      const navObs = new MutationObserver(() => {
+        if (navEl.classList.contains('open')) {
+          lenis.stop();
+        } else if (!document.body.classList.contains('als-scroll-locked')) {
+          lenis.start();
+        }
+      });
+      navObs.observe(navEl, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  /* --- D. Fullscreen Brand Preloader Curtain (CleanMax a-57) --- */
+  function initPreloader() {
+    const loader = document.getElementById('als-loader');
+    if (!loader) return;
+    const computed = window.getComputedStyle(loader);
+    if (isReducedMotion || computed.display === 'none' || !hasGSAP) {
+      loader.style.display = 'none';
+      return;
+    }
+
+    const logo = loader.querySelector('.als-loader-logo');
+    const wrap = loader.querySelector('.als-loader-progress-wrap');
+    const bar = loader.querySelector('.als-loader-progress');
+
+    document.body.classList.add('als-scroll-locked');
+    if (window.lenis) window.lenis.stop();
+
+    const finishLoader = () => {
+      loader.style.display = 'none';
+      document.body.classList.remove('als-scroll-locked');
+      if (window.lenis) window.lenis.start();
+      if (hasST) ScrollTrigger.refresh();
+    };
+
+    // Safety unlock if tab backgrounded
+    const safetyTimer = setTimeout(finishLoader, 2400);
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        clearTimeout(safetyTimer);
+        finishLoader();
+      }
+    });
+
+    tl.to([logo, wrap], { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' })
+      .to(bar, { width: '100%', duration: 0.9, ease: 'power2.inOut' }, '-=0.1')
+      .to([logo, wrap], { opacity: 0, duration: 0.32, ease: 'power2.in' })
+      .to(loader, { opacity: 0, duration: 0.38, ease: 'power2.out' }, '-=0.1');
+  }
+
+  /* --- E. Custom Difference / Accent Cursor (MouseFollower Clone) --- */
+  function initCustomCursor() {
+    if (
+      isReducedMotion ||
+      !hasGSAP ||
+      window.innerWidth < 992 ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
+
+    document.documentElement.classList.add('has-custom-cursor');
+    const cursor = document.createElement('div');
+    cursor.className = 'als-cursor -hidden';
+    cursor.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cursor);
+
+    const xTo = gsap.quickTo(cursor, 'x', { duration: 0.2, ease: 'power3.out' });
+    const yTo = gsap.quickTo(cursor, 'y', { duration: 0.2, ease: 'power3.out' });
+
+    let lastX = -200;
+    let lastY = -200;
+    let visible = false;
+
+    const pointerSelector =
+      'a, button, input, select, textarea, label, [role="button"], .pcard, .hub-card, .sol-card, .highlight-card, .faq-list dt';
+    const darkSelector =
+      '[data-cursor-accent], .page-hero, .proof, .network, .office-band, .cta-band, footer, .map-band, .login-stage';
+
+    function updateCursorState() {
+      if (!visible) return;
+      const el = document.elementFromPoint(lastX, lastY);
+      if (!el || el.tagName === 'IFRAME' || el.closest('[data-hide-cursor="true"]')) {
+        cursor.classList.add('-hidden');
+        return;
+      }
+      cursor.classList.remove('-hidden');
+      cursor.classList.toggle('-on-dark', Boolean(el.closest(darkSelector)));
+      cursor.classList.toggle('-pointer', Boolean(el.closest(pointerSelector)));
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (!visible) {
+        visible = true;
+        gsap.set(cursor, { x: lastX, y: lastY });
+      }
+      xTo(lastX);
+      yTo(lastY);
+      updateCursorState();
+    });
+
+    document.addEventListener('mouseleave', () => {
+      visible = false;
+      cursor.classList.add('-hidden');
+    });
+
+    let scrollTick = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!scrollTick) {
+          requestAnimationFrame(() => {
+            updateCursorState();
+            scrollTick = false;
+          });
+          scrollTick = true;
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  /* --- F. Hero Scroll-Scrubbed Pin & Capsule Portal Mask Reveal (CleanMax tlMask) --- */
+  function initHeroMaskPortal() {
+    if (isReducedMotion || !hasGSAP || !hasST) return;
+    const wrapper = document.querySelector('.home-hero-wrapper');
+    const sticky = document.querySelector('.hero-section-sticky');
+    const maskPortal = document.querySelector('.als-mask-portal');
+    if (!wrapper || !sticky || !maskPortal) return;
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 992px)', () => {
+      wrapper.classList.add('als-pin-ready');
+      const heroWrap = sticky.querySelector('.page-hero .wrap');
+      const scrollCue = sticky.querySelector('.hero-scroll-cue');
+      const heroVeil = sticky.querySelector('.hero-veil');
+      const maskState = { size: 0 };
+
+      const applyMask = () => {
+        const val = `${maskState.size.toFixed(1)}px auto`;
+        maskPortal.style.maskSize = val;
+        maskPortal.style.webkitMaskSize = val;
+      };
+      applyMask();
+
+      // Pin hero stage during capsule mask transition with exact pinSpacing so proof section meets cleanly
+      const tlMask = gsap.timeline({
+        scrollTrigger: {
+          trigger: wrapper,
+          start: 'top 72px',
+          end: '+=460',
+          pin: wrapper,
+          pinSpacing: true,
+          scrub: 0.65,
+          invalidateOnRefresh: true
+        }
+      });
+
+      tlMask.to(maskState, {
+        size: 164,
+        duration: 0.36,
+        ease: 'power1.out',
+        onUpdate: applyMask
+      });
+
+      if (heroWrap) {
+        tlMask.to(heroWrap, { y: -28, opacity: 0.08, duration: 0.36, ease: 'power1.out' }, '<');
+      }
+      if (scrollCue) {
+        tlMask.to(scrollCue, { y: 18, opacity: 0, duration: 0.22, ease: 'power1.out' }, '<');
+      }
+      if (heroVeil) {
+        tlMask.to(heroVeil, { opacity: 0.94, duration: 0.36 }, '<');
+      }
+
+      tlMask.to(maskState, {
+        size: () => Math.max(window.innerWidth * 1.5, window.innerHeight * 1.35),
+        duration: 0.64,
+        ease: 'power2.inOut',
+        onUpdate: applyMask
+      }, 0.36);
+
+      return () => {
+        wrapper.classList.remove('als-pin-ready');
+        maskPortal.style.maskSize = '';
+        maskPortal.style.webkitMaskSize = '';
+        if (heroWrap) gsap.set(heroWrap, { clearProps: 'transform,opacity' });
+        if (scrollCue) gsap.set(scrollCue, { clearProps: 'transform,opacity' });
+        if (heroVeil) gsap.set(heroVeil, { clearProps: 'opacity' });
+      };
+    });
+  }
+
+  /* --- G. Kinetic Masked Split-Text Typography (CleanMax SplitText Slide-Up) --- */
+  function splitNodeWords(node) {
+    const frag = document.createDocumentFragment();
+    node.childNodes.forEach((child) => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const parts = child.textContent.split(/(\s+)/);
+        parts.forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            frag.appendChild(document.createTextNode(part));
+          } else {
+            const line = document.createElement('span');
+            line.className = 'als-split-line';
+            const inner = document.createElement('span');
+            inner.className = 'als-split-inner';
+            inner.textContent = part;
+            line.appendChild(inner);
+            frag.appendChild(line);
+          }
+        });
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        if (child.tagName === 'BR') {
+          frag.appendChild(document.createElement('br'));
+        } else {
+          const cloned = child.cloneNode(false);
+          cloned.appendChild(splitNodeWords(child));
+          frag.appendChild(cloned);
+        }
+      }
+    });
+    return frag;
+  }
+
+  function initSplitText() {
+    if (isReducedMotion || !hasGSAP || !hasST) return;
+    const headings = document.querySelectorAll(
+      '.intro-heading h2, .section-heading h2, .warehouse-copy h2, .office-copy h2, .network-copy h2, .clients-heading h2, .cta-band h2, .map-info h2, .journey-heading h2'
+    );
+    headings.forEach((h2) => {
+      if (h2.dataset.splitInit === '1') return;
+      h2.dataset.splitInit = '1';
+      const splitFrag = splitNodeWords(h2);
+      h2.replaceChildren(splitFrag);
+      const words = h2.querySelectorAll('.als-split-inner');
+      if (!words.length) return;
+
+      gsap.fromTo(
+        words,
+        { yPercent: 115 },
+        {
+          yPercent: 0,
+          duration: 0.6,
+          stagger: 0.032,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: h2,
+            start: 'top 95%',
+            once: true
+          }
+        }
+      );
+    });
+  }
+
+  /* --- H. Expanding Flex Accordion Offerings + Mouse-Tracking CTA (CleanMax offerings) --- */
+  function initOfferingsAccordion() {
+    if (isReducedMotion || !hasGSAP) return;
+    const grids = document.querySelectorAll('main .services .service-grid');
+    if (!grids.length) return;
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 992px)', () => {
+      const cleanups = [];
+
+      grids.forEach((grid) => {
+        const cards = [...grid.querySelectorAll('.service-card')];
+        if (cards.length < 2) return;
+
+        grid.classList.add('als-offerings-ready');
+        const collapsedWidth = cards.length === 2 ? '52%' : '40%';
+
+        cards.forEach((card, idx) => {
+          // Hand control from CSS [data-reveal] to GSAP accordion
+          card.classList.add('is-revealed');
+          card.setAttribute('data-hide-cursor', 'true');
+          card.classList.toggle('is-expanded', idx === 0);
+
+          const desc = card.querySelector('.service-content p');
+          const link = card.querySelector('a.circle-link');
+          const ctaLabel = link ? link.textContent.trim() : 'Explore';
+
+          let ctaWrap = card.querySelector('.als-card-cursor-cta');
+          if (!ctaWrap) {
+            ctaWrap = document.createElement('div');
+            ctaWrap.className = 'als-card-cursor-cta';
+            ctaWrap.setAttribute('aria-hidden', 'true');
+            const pill = document.createElement('div');
+            pill.className = 'als-card-cursor-pill';
+            pill.innerHTML =
+              '<span></span><svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg>';
+            pill.querySelector('span').textContent = ctaLabel;
+            ctaWrap.appendChild(pill);
+            card.appendChild(ctaWrap);
+          }
+          const pillEl = ctaWrap.querySelector('.als-card-cursor-pill');
+
+          gsap.set(card, { width: idx === 0 ? '100%' : collapsedWidth });
+          if (desc) {
+            gsap.set(desc, {
+              opacity: idx === 0 ? 1 : 0,
+              height: idx === 0 ? 'auto' : 0,
+              marginTop: idx === 0 ? 13 : 0,
+              overflow: 'hidden'
+            });
+          }
+          gsap.set(ctaWrap, { opacity: 0 });
+          if (pillEl) gsap.set(pillEl, { scale: 0 });
+
+          const onMove = (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            ctaWrap.style.transform = `translate(${(x - 70).toFixed(0)}px, ${(y - 22).toFixed(0)}px)`;
+          };
+
+          const onEnter = () => {
+            const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
+            cards.forEach((c) => {
+              const cDesc = c.querySelector('.service-content p');
+              const cCta = c.querySelector('.als-card-cursor-cta');
+              const cPill = cCta ? cCta.querySelector('.als-card-cursor-pill') : null;
+              c.classList.toggle('is-expanded', c === card);
+
+              gsap.killTweensOf([c, cDesc, cCta, cPill].filter(Boolean));
+              tl.to(
+                c,
+                {
+                  width: c === card ? '100%' : collapsedWidth,
+                  duration: 0.7,
+                  ease: 'power1.inOut'
+                },
+                0
+              );
+              if (cDesc) {
+                tl.to(
+                  cDesc,
+                  {
+                    opacity: c === card ? 1 : 0,
+                    height: c === card ? 'auto' : 0,
+                    marginTop: c === card ? 13 : 0,
+                    duration: 0.42
+                  },
+                  c === card ? 0.16 : 0
+                );
+              }
+              if (c === card && cCta && cPill) {
+                tl.to(cCta, { opacity: 1, duration: 0.35 }, 0.08);
+                tl.to(cPill, { scale: 1, duration: 0.35, ease: 'back.out(1.4)' }, 0.08);
+              } else if (cCta && cPill) {
+                tl.to(cCta, { opacity: 0, duration: 0.25 }, 0);
+                tl.to(cPill, { scale: 0, duration: 0.25 }, 0);
+              }
+            });
+          };
+
+          const onLeave = () => {
+            gsap.killTweensOf([ctaWrap, pillEl].filter(Boolean));
+            gsap
+              .timeline({ defaults: { duration: 0.28, ease: 'power2.out' } })
+              .to(ctaWrap, { opacity: 0 })
+              .to(pillEl, { scale: 0 }, '<');
+          };
+
+          const onClick = (e) => {
+            if (!link || e.target.closest('a')) return;
+            window.location.href = link.getAttribute('href');
+          };
+
+          card.addEventListener('mousemove', onMove);
+          card.addEventListener('mouseenter', onEnter);
+          card.addEventListener('mouseleave', onLeave);
+          card.addEventListener('click', onClick);
+
+          cleanups.push(() => {
+            card.removeEventListener('mousemove', onMove);
+            card.removeEventListener('mouseenter', onEnter);
+            card.removeEventListener('mouseleave', onLeave);
+            card.removeEventListener('click', onClick);
+            card.removeAttribute('data-hide-cursor');
+            card.classList.remove('is-expanded');
+            gsap.set([card, desc, ctaWrap, pillEl].filter(Boolean), { clearProps: 'all' });
+          });
+        });
+      });
+
+      return () => {
+        grids.forEach((g) => g.classList.remove('als-offerings-ready'));
+        cleanups.forEach((fn) => fn());
+      };
+    });
+  }
+
+  /* --- I. Why Choose Us Cascade, Stage Depth & Parallax Scrub (CleanMax a-38 / a-37) --- */
+  function initWhyAndParallax() {
+    if (isReducedMotion || !hasGSAP || !hasST) return;
+
+    const whyCards = [...document.querySelectorAll('.why-list article')];
+    if (whyCards.length) {
+      whyCards.forEach((c) => c.classList.add('is-revealed'));
+      gsap.fromTo(
+        whyCards,
+        { y: 40, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.6,
+          stagger: 0.22,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '.why-list',
+            start: 'top 78%',
+            once: true
+          }
+        }
+      );
+    }
+
+    // Subtle scroll-depth scrub on editorial photo frames
+    const mediaFrames = document.querySelectorAll(
+      '.bento-visual img, .warehouse-visual > img, .office-photo img, .facility-card > img'
+    );
+    mediaFrames.forEach((img) => {
+      if (img.hasAttribute('data-parallax')) return;
+      gsap.fromTo(
+        img,
+        { yPercent: -5, scale: 1.08 },
+        {
+          yPercent: 5,
+          scale: 1.02,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: img.parentElement,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.8
+          }
+        }
+      );
+    });
+  }
+
+  /* --- J. Office Band Scroll Progress Bar & Fact Illumination (CleanMax a-3) --- */
+  function initOfficeShowcase() {
+    if (isReducedMotion || !hasGSAP || !hasST) return;
+    const band = document.querySelector('.office-band');
+    const copy = document.querySelector('.office-copy');
+    const factsWrap = document.querySelector('.office-facts');
+    if (!band || !copy || !factsWrap) return;
+
+    const facts = [...factsWrap.querySelectorAll(':scope > div')];
+    factsWrap.classList.add('als-facts-synced');
+
+    let progressWrap = copy.querySelector('.als-office-progress-wrap');
+    if (!progressWrap) {
+      progressWrap = document.createElement('div');
+      progressWrap.className = 'als-office-progress-wrap';
+      progressWrap.setAttribute('aria-hidden', 'true');
+      const bar = document.createElement('div');
+      bar.className = 'als-office-progress-bar';
+      progressWrap.appendChild(bar);
+      factsWrap.insertAdjacentElement('afterend', progressWrap);
+    }
+    const bar = progressWrap.querySelector('.als-office-progress-bar');
+
+    ScrollTrigger.create({
+      trigger: band,
+      start: 'top 65%',
+      end: 'bottom 75%',
+      scrub: 0.5,
+      onUpdate: (self) => {
+        const p = self.progress;
+        bar.style.width = `${(p * 100).toFixed(1)}%`;
+        if (facts.length) {
+          const activeIdx = Math.min(facts.length - 1, Math.floor(p * facts.length));
+          facts.forEach((f, idx) => f.classList.toggle('is-active-fact', idx === activeIdx));
+        }
+      }
+    });
+  }
+
+  /* --- K. Staggered CTA Band Entrance (CleanMax .cta_card) --- */
+  function initCtaBands() {
+    if (isReducedMotion || !hasGSAP || !hasST) return;
+    document.querySelectorAll('.cta-band').forEach((band) => {
+      const grid = band.querySelector('.cta-band-grid');
+      if (!grid) return;
+      grid.classList.add('is-revealed');
+      const items = [...grid.querySelectorAll('p, .button')];
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: band,
+          start: 'top 88%',
+          once: true
+        }
+      });
+
+      tl.fromTo(
+        grid,
+        { y: 55, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.6, ease: 'power2.out' }
+      );
+
+      if (items.length) {
+        tl.fromTo(
+          items,
+          { y: 24, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.5, stagger: 0.14, ease: 'power2.out' },
+          '-=0.3'
+        );
+      }
+    });
+  }
+
+  /* --- L. Interactive Flip Fluidity on Fleet & Client Sector Tabs --- */
+  function initTabFlipTransitions() {
+    if (isReducedMotion || !hasGSAP || !hasFlip) return;
+    const fleetPanel = document.querySelector('#fleet-panel');
+    const fleetBtns = document.querySelectorAll('[data-fleet]');
+    if (fleetPanel && fleetBtns.length) {
+      fleetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetEls = fleetPanel.querySelectorAll('.fleet-description, .fleet-art');
+          gsap.fromTo(
+            targetEls,
+            { y: 12, opacity: 0.45 },
+            { y: 0, opacity: 1, duration: 0.38, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity' }
+          );
+        });
+      });
+    }
+
+    const sectorBtns = document.querySelectorAll('.client-sector-tab');
+    const logoWall = document.querySelector('.logo-wall');
+    if (sectorBtns.length && logoWall) {
+      sectorBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const visible = [...logoWall.querySelectorAll('.sector-group:not([hidden]) .logo-card')];
+          if (visible.length) {
+            gsap.fromTo(
+              visible,
+              { y: 16, opacity: 0, scale: 0.96 },
+              {
+                y: 0,
+                opacity: 1,
+                scale: 1,
+                duration: 0.42,
+                stagger: { amount: 0.25, from: 'start' },
+                ease: 'power2.out',
+                clearProps: 'transform,opacity'
+              }
+            );
+          }
+        });
+      });
+    }
+  }
+
+  function bootCleanMaxMotion() {
+    initDualButtonIcons();
+    initNavUnderlines();
+    initLenis();
+    initPreloader();
+    initCustomCursor();
+    initHeroMaskPortal();
+    initSplitText();
+    initOfferingsAccordion();
+    initWhyAndParallax();
+    initOfficeShowcase();
+    initCtaBands();
+    initTabFlipTransitions();
+
+    if (hasST) {
+      window.addEventListener('load', () => ScrollTrigger.refresh());
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootCleanMaxMotion);
+  } else {
+    bootCleanMaxMotion();
+  }
+})();
+
+

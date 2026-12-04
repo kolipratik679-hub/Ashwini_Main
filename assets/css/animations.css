@@ -1594,3 +1594,484 @@
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   12. CleanMax-Cloned Animation Architecture (Pure CSS + GSAP/Lenis Layer)
+   ========================================================================== */
+
+/* 12a. Lenis Smooth Scroll & Scroll Lock */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body.als-scroll-locked {
+  overflow: hidden !important;
+}
+
+/* 12b. Fullscreen Brand Preloader Curtain (CleanMax a-57) */
+.als-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: var(--navy-deep, #0b202c);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+}
+
+.als-loader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.als-loader-logo {
+  width: 190px;
+  height: auto;
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.als-loader-progress-wrap {
+  width: 200px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  opacity: 0;
+}
+
+.als-loader-progress {
+  width: 0%;
+  height: 100%;
+  background: var(--orange, #fa6b39);
+}
+
+/* 12c. Custom Difference / Accent Mouse Follower Cursor (Desktop >= 992px) */
+.als-cursor {
+  display: none;
+}
+
+@media (min-width: 992px) and (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor iframe {
+    cursor: auto !important;
+  }
+
+  .als-cursor {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    z-index: 999998;
+    pointer-events: none;
+    mix-blend-mode: difference;
+    transition: opacity 0.2s ease;
+    will-change: transform, opacity;
+  }
+
+  .als-cursor::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #ffffff;
+    transform: translate(-50%, -50%) scale(1);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.15s ease,
+                background-color 0.2s ease;
+  }
+
+  .als-cursor.-pointer::before {
+    transform: translate(-50%, -50%) scale(3.4);
+    opacity: 0.48;
+  }
+
+  .als-cursor.-on-dark {
+    mix-blend-mode: normal;
+  }
+
+  .als-cursor.-on-dark::before {
+    background: var(--orange, #fa6b39);
+  }
+
+  .als-cursor.-on-dark.-pointer::before {
+    opacity: 0.65;
+  }
+
+  .als-cursor.-hidden {
+    opacity: 0 !important;
+  }
+}
+
+/* 12d. Header Scroll Hide & CleanMax Sliding Nav Link Underlines (a-15 / a-16) */
+.header {
+  transition: background 0.4s ease,
+              box-shadow 0.4s ease,
+              border-color 0.4s ease,
+              opacity 0.4s ease,
+              transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header.als-nav-hidden {
+  opacity: 0 !important;
+  transform: translateY(-100%) !important;
+  pointer-events: none;
+}
+
+@media (min-width: 851px) {
+  #navigation > a.als-has-underline,
+  .nav-drop-btn.als-has-underline {
+    position: relative;
+    overflow: hidden;
+  }
+
+  #navigation > a.als-has-underline::after,
+  .nav-drop-btn.als-has-underline::after {
+    display: none !important;
+  }
+
+  .als-link-underline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    height: 2px;
+    background: var(--orange, #fa6b39);
+    transform: translate3d(-110%, 0, 0);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  #navigation > a.als-has-underline.active .als-link-underline,
+  .nav-drop-btn.als-has-underline.active .als-link-underline {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+/* 12e. Dual Diagonal Arrow Swap on Buttons & Links (CleanMax a / a-2) */
+.btn-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  overflow: hidden;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.nav-quote .btn-icon-wrap,
+.hero-track-pill .track-btn .btn-icon-wrap {
+  width: 15px;
+  height: 15px;
+}
+
+.circle-link > span .btn-icon-wrap {
+  width: 17px;
+  height: 17px;
+}
+
+.text-link .btn-icon-wrap {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-icon-wrap .btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-icon-wrap .btn-icon svg.icon {
+  width: 100% !important;
+  height: 100% !important;
+  transform: none !important;
+}
+
+.btn-icon-wrap .btn-icon.is-abso {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-155%, 155%, 0);
+}
+
+.button:hover .btn-icon-wrap .btn-icon:not(.is-abso),
+.nav-quote:hover .btn-icon-wrap .btn-icon:not(.is-abso),
+.text-link:hover .btn-icon-wrap .btn-icon:not(.is-abso),
+.circle-link:hover .btn-icon-wrap .btn-icon:not(.is-abso),
+.hero-track-pill .track-btn:hover .btn-icon-wrap .btn-icon:not(.is-abso),
+.footer-track:hover .btn-icon-wrap .btn-icon:not(.is-abso),
+.utility a:hover .btn-icon-wrap .btn-icon:not(.is-abso) {
+  transform: translate3d(155%, -155%, 0);
+}
+
+.button:hover .btn-icon-wrap .btn-icon.is-abso,
+.nav-quote:hover .btn-icon-wrap .btn-icon.is-abso,
+.text-link:hover .btn-icon-wrap .btn-icon.is-abso,
+.circle-link:hover .btn-icon-wrap .btn-icon.is-abso,
+.hero-track-pill .track-btn:hover .btn-icon-wrap .btn-icon.is-abso,
+.footer-track:hover .btn-icon-wrap .btn-icon.is-abso,
+.utility a:hover .btn-icon-wrap .btn-icon.is-abso {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Disable legacy single-arrow shift when wrapped */
+.button:hover .btn-icon-wrap svg.icon,
+.text-link:hover .btn-icon-wrap svg.icon {
+  transform: none !important;
+}
+
+/* 12f. Hero Scroll-Scrubbed Pin & Capsule Portal Mask Reveal (CleanMax tlMask) */
+.als-mask-portal {
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .home-hero-wrapper.als-pin-ready {
+    position: relative;
+    background: #0c2330;
+  }
+
+  .home-hero-wrapper.als-pin-ready .hero-section-sticky {
+    position: relative;
+    height: calc(100vh - 72px);
+    height: calc(100dvh - 72px);
+    min-height: 580px;
+    overflow: hidden;
+  }
+
+  .home-hero-wrapper.als-pin-ready .page-hero {
+    height: 100% !important;
+    min-height: 100% !important;
+  }
+
+  .home-hero-wrapper.als-pin-ready .als-mask-portal {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    background-color: #0c2330;
+    background-image:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      radial-gradient(ellipse at center, rgba(250, 107, 57, 0.14) 0%, rgba(12, 35, 48, 0) 64%);
+    background-size: 25% 100%, 100% 100%;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='480' viewBox='0 0 300 480'%3E%3Crect width='300' height='480' rx='150' fill='black'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='480' viewBox='0 0 300 480'%3E%3Crect width='300' height='480' rx='150' fill='black'/%3E%3C/svg%3E");
+    -webkit-mask-position: center center;
+    mask-position: center center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: 0px auto;
+    mask-size: 0px auto;
+    will-change: mask-size, -webkit-mask-size;
+  }
+}
+
+/* 12g. Kinetic Masked Split-Text Slide-Up Typography (CleanMax SplitText) */
+.als-split-line {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.als-split-inner {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* 12h. Expanding Flex Accordion Offerings Cards + Mouse-Tracking CTA (CleanMax offerings) */
+.als-card-cursor-cta {
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .service-grid.als-offerings-ready {
+    display: flex !important;
+    flex-wrap: nowrap;
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .service-grid.als-offerings-ready .service-card {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 440px;
+    cursor: none !important;
+    transform: none !important;
+  }
+
+  .service-grid.als-offerings-ready .service-card:hover {
+    transform: none !important;
+    box-shadow: 0 24px 48px rgba(11, 32, 44, 0.35);
+    border-color: rgba(250, 107, 57, 0.4);
+  }
+
+  .service-grid.als-offerings-ready .service-card .service-content {
+    min-width: 240px;
+  }
+
+  .service-grid.als-offerings-ready .service-card .service-content p {
+    will-change: opacity;
+  }
+
+  .service-grid.als-offerings-ready .als-card-cursor-cta {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: auto;
+    bottom: auto;
+    z-index: 8;
+    pointer-events: none;
+    opacity: 0;
+    transition: transform 0.15s ease-out;
+    will-change: transform, opacity;
+  }
+
+  .als-card-cursor-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    background: var(--orange, #fa6b39);
+    color: #0b202c;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    box-shadow: 0 12px 28px rgba(7, 25, 35, 0.45);
+    transform: scale(0);
+    will-change: transform;
+  }
+
+  .als-card-cursor-pill svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    fill: none;
+  }
+}
+
+/* 12i. Office Band Scroll Progress Bar & Fact Illumination (CleanMax a-3) */
+.als-office-progress-wrap {
+  width: 100%;
+  max-width: 460px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 24px;
+}
+
+.als-office-progress-bar {
+  width: 0%;
+  height: 100%;
+  background: var(--orange, #fa6b39);
+  will-change: width;
+}
+
+.office-facts.als-facts-synced > div {
+  opacity: 0.52;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.office-facts.als-facts-synced > div.is-active-fact {
+  opacity: 1;
+  transform: translateX(6px);
+}
+
+/* 12j. Insights-style Hover Focus & Bottom Progress Sweep on Cards */
+.hub-card,
+.detail-grid .pcard,
+.values-grid .pcard,
+.sol-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.4s ease,
+              border-color 0.35s ease,
+              box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hub-card::after,
+.detail-grid .pcard::after,
+.values-grid .pcard::after,
+.sol-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--orange, #fa6b39);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.hub-card:hover::after,
+.detail-grid .pcard:hover::after,
+.values-grid .pcard:hover::after,
+.sol-card:hover::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hub-grid:hover .hub-card:not(:hover),
+  .detail-grid:hover .pcard:not(:hover),
+  .values-grid:hover .pcard:not(:hover),
+  .solutions-grid:hover .sol-card:not(:hover) {
+    opacity: 0.62;
+  }
+}
+
+/* 12k. Reduced Motion Guarantee */
+@media (prefers-reduced-motion: reduce) {
+  .als-loader,
+  .als-cursor,
+  .als-mask-portal,
+  .als-card-cursor-cta {
+    display: none !important;
+  }
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: auto !important;
+  }
+  .als-split-inner {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .office-facts.als-facts-synced > div {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

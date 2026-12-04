@@ -26,20 +26,46 @@ if (!isset($current_page)) {
 <title><?php echo htmlspecialchars($page_title, ENT_QUOTES, 'UTF-8'); ?></title>
 <meta name="description" content="<?php echo htmlspecialchars($page_description, ENT_QUOTES, 'UTF-8'); ?>">
 <link rel="icon" href="<?php echo $base_path; ?>assets/images/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="<?php echo $base_path; ?>assets/css/fonts.css?v=20261130">
-<link rel="stylesheet" href="<?php echo $base_path; ?>assets/css/style.css?v=20261130">
-<link rel="stylesheet" href="<?php echo $base_path; ?>assets/css/pages.css?v=20261130">
-<link rel="stylesheet" href="<?php echo $base_path; ?>assets/css/solutions.css?v=20261130">
-<link rel="stylesheet" href="<?php echo $base_path; ?>assets/css/animations.css?v=20261130">
+<link rel="stylesheet" href="<?php echo $base_path; ?>assets/css/fonts.css?v=20261204">
+<link rel="stylesheet" href="<?php echo $base_path; ?>assets/css/style.css?v=20261204">
+<link rel="stylesheet" href="<?php echo $base_path; ?>assets/css/pages.css?v=20261204">
+<link rel="stylesheet" href="<?php echo $base_path; ?>assets/css/solutions.css?v=20261204">
+<link rel="stylesheet" href="<?php echo $base_path; ?>assets/css/animations.css?v=20261204">
 <?php if (!empty($extra_css)): ?>
 <?php echo $extra_css; ?>
 <?php endif; ?>
-<script src="<?php echo $base_path; ?>assets/js/script.js?v=20261130" defer></script>
+<script src="<?php echo $base_path; ?>assets/js/vendor/gsap.min.js?v=20261204" defer></script>
+<script src="<?php echo $base_path; ?>assets/js/vendor/ScrollTrigger.min.js?v=20261204" defer></script>
+<script src="<?php echo $base_path; ?>assets/js/vendor/Flip.min.js?v=20261204" defer></script>
+<script src="<?php echo $base_path; ?>assets/js/vendor/lenis.min.js?v=20261204" defer></script>
+<script src="<?php echo $base_path; ?>assets/js/script.js?v=20261204" defer></script>
 <?php if (!empty($extra_js)): ?>
 <?php echo $extra_js; ?>
 <?php endif; ?>
 </head>
-<body>
+<body class="<?php echo ($current_page === 'home') ? 'is-home-page' : ''; ?>">
+<?php if ($current_page === 'home'): ?>
+<div class="als-loader" id="als-loader" aria-hidden="true">
+  <div class="als-loader-inner">
+    <img src="<?php echo $base_path; ?>assets/images/logo-white.svg" alt="" class="als-loader-logo" width="180" height="67">
+    <div class="als-loader-progress-wrap"><div class="als-loader-progress"></div></div>
+  </div>
+</div>
+<script>
+(function(){
+  try {
+    var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var navEntries = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
+    var navType = navEntries.length ? navEntries[0].type : '';
+    var internalNav = document.referrer && document.referrer.indexOf(window.location.origin) === 0 && navType !== 'reload';
+    if (rm || internalNav) {
+      var el = document.getElementById('als-loader');
+      if (el) el.style.display = 'none';
+    }
+  } catch (e) {}
+})();
+</script>
+<?php endif; ?>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <!-- Inline SVG Sprites Library -->

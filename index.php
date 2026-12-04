@@ -6,6 +6,8 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <main id="main">
+<div class="home-hero-wrapper" data-cursor-accent="true">
+<div class="hero-section-sticky">
 <?php if (defined('HERO_MEDIA_TYPE') && HERO_MEDIA_TYPE === 'image'): ?>
 <section class="page-hero photo-hero">
 <img class="hero-img" data-parallax="hero" src="<?php echo $base_path . htmlspecialchars(HERO_IMAGE_URL); ?>" alt="Ashwini Logistics" fetchpriority="high">
@@ -38,6 +40,9 @@ require_once __DIR__ . '/includes/header.php';
   <span class="scroll-rail" aria-hidden="true"><span class="scroll-dot"></span></span>
 </a>
 </section>
+<div class="als-mask-portal" aria-hidden="true"></div>
+</div>
+</div>
 
 <!-- Dedicated Proof Stats Counter Section (Elevated & Separated from Hero) -->
 <section class="proof" id="counter-stats" style="background: #0c2330; border-top: 1px solid rgba(255,255,255,0.12); border-bottom: 1px solid rgba(255,255,255,0.06); padding: 48px 0; box-shadow: inset 0 6px 20px rgba(0,0,0,0.25);">
