@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "author_name": "Rajesh Nair",
+    "author_role": "Supply Chain Head · Exim Shipping",
+    "rating": 5,
+    "time_ago": "3 weeks ago",
+    "verified_google": true,
+    "text": "Exceptional container trailer service on the Nhava Sheva to Pune corridor. Ashwini Logistics handled over 150+ containerized shipments for us with zero port turnaround delays. Their dedicated fleet and real-time tracking make operations seamless.",
+    "avatar_bg": "#1a73e8"
+  },
+  {
+    "id": 2,
+    "author_name": "Vikramaditya Rathore",
+    "author_role": "Operations Director · Precision Engineering",
+    "rating": 5,
+    "time_ago": "1 month ago",
+    "verified_google": true,
+    "text": "Reliable partner for heavy multi-axle trailers and ODC cargo from Gujarat to NCR. The route surveys were conducted meticulously, civil clearances managed on time, and our industrial transformers arrived without a scratch.",
+    "avatar_bg": "#ea4335"
+  },
+  {
+    "id": 3,
+    "author_name": "Ananya Deshmukh",
+    "author_role": "Logistics Manager · Apex FMCG",
+    "rating": 5,
+    "time_ago": "2 months ago",
+    "verified_google": true,
+    "text": "Ashwini Logistics has been managing our FMCG distribution linehauls across Maharashtra and Gujarat for two years. Best on-time arrival rate and immediate helpdesk support whenever required.",
+    "avatar_bg": "#34a853"
+  },
+  {
+    "id": 4,
+    "author_name": "Harpreet Singh Gill",
+    "author_role": "Commercial Lead · Trans-Chem Industries",
+    "rating": 5,
+    "time_ago": "2 months ago",
+    "verified_google": true,
+    "text": "Dedicated insulated chemical tankers with top-tier safety compliance. Drivers are well-trained, vehicles undergo strict fitness checks at their in-house workshops, and telematics provide 24/7 visibility.",
+    "avatar_bg": "#fbbc05"
+  },
+  {
+    "id": 5,
+    "author_name": "Kunal Mehta",
+    "author_role": "Procurement Manager · Global Freight Link",
+    "rating": 5,
+    "time_ago": "3 months ago",
+    "verified_google": true,
+    "text": "Their corporate office at Shelton Sapphire, CBD Belapur gives them great connectivity to JNPT. Clear LR documentation, transparent billing, and senior directors who remain personally committed to every contract.",
+    "avatar_bg": "#9334e8"
+  },
+  {
+    "id": 6,
+    "author_name": "Siddharth Roy",
+    "author_role": "Supply Chain Consultant · Industrial Corridors",
+    "rating": 5,
+    "time_ago": "4 months ago",
+    "verified_google": true,
+    "text": "500+ company-owned trucks across 18+ national hubs means real control. Unlike transport brokers, Ashwini provides predictable transit schedules and direct fleet accountability.",
+    "avatar_bg": "#0284c7"
+  }
+]

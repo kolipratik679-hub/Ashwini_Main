@@ -1,0 +1,34 @@
+[
+    {
+        "id": 1,
+        "num": "01",
+        "name": "Kuldeep Singh Bhalothia",
+        "role": "Managing Director",
+        "bio": "Provides leadership grounded in experience in logistics and transportation.",
+        "photo": "assets/images/team/kuldeep.jpg"
+    },
+    {
+        "id": 2,
+        "num": "02",
+        "name": "Rajguru Singh Bhalothia",
+        "role": "Director",
+        "bio": "Helps guide the company’s service commitment and business direction.",
+        "photo": "assets/images/team/rajguru.jpg"
+    },
+    {
+        "id": 3,
+        "num": "03",
+        "name": "Pankaj Goenka",
+        "role": "General Manager – Finance & Operation",
+        "bio": "Leads the finance and operational strategy, driving planning, budgeting and process discipline across the network.",
+        "photo": ""
+    },
+    {
+        "id": 4,
+        "num": "04",
+        "name": "Somnath Koli",
+        "role": "General Manager – Audit & Statutory Compliance",
+        "bio": "Leads complete Audit with a background in supply chain management.",
+        "photo": ""
+    }
+]

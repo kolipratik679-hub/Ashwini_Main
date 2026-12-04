@@ -1,0 +1,17 @@
+# Secrets & environment files
+.env
+.env.*
+.ashwini_env.php
+includes/secrets.local.php
+
+# Runtime PII & admin credentials
+data/admin_users.json
+data/enquiries.json
+data/enquiries.csv
+data/careers.json
+data/careers.csv
+
+# Uploaded user resumes
+uploads/resumes/*
+!uploads/.htaccess
+!data/.htaccess
