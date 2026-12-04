@@ -44,6 +44,25 @@ if (!isset($base_path)) {
 </div>
 </footer>
 
+<?php
+$alsTelRaw = defined('CONTACT_PHONE_RAW') ? CONTACT_PHONE_RAW : '+912240312345';
+$alsTelClean = preg_replace('/[^\d+]/', '', $alsTelRaw);
+if ($alsTelClean === '') { $alsTelClean = '+912240312345'; }
+$alsTelDisplay = defined('CONTACT_PHONE') ? CONTACT_PHONE : '+91 22 4031 2345';
+?>
+<div class="floating-actions" role="region" aria-label="Quick Contact Actions">
+  <a href="tel:<?php echo htmlspecialchars($alsTelClean, ENT_QUOTES, 'UTF-8'); ?>"
+     class="btn-float-call"
+     data-tel="<?php echo htmlspecialchars($alsTelDisplay, ENT_QUOTES, 'UTF-8'); ?>"
+     aria-label="Call Ashwini Logistics Helpdesk at <?php echo htmlspecialchars($alsTelDisplay, ENT_QUOTES, 'UTF-8'); ?>"
+     title="Call <?php echo htmlspecialchars($alsTelDisplay, ENT_QUOTES, 'UTF-8'); ?>">
+    <svg class="icon" style="width: 20px; height: 20px;" aria-hidden="true"><use href="#i-phone"/></svg>
+  </a>
+  <button type="button" class="btn-float-top" aria-label="Back to top of page" title="Back to top">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>
+  </button>
+</div>
+
 <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
 <script>
 if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

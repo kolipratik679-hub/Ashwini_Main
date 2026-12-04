@@ -266,25 +266,24 @@ if (enquiryForm) {
 
   /* --- 3. Floating Quick Actions (Back-to-Top & Direct Call) --- */
   let floatActions = document.querySelector('.floating-actions');
-  let floatTopBtn = null;
   if (!floatActions) {
     floatActions = document.createElement('div');
     floatActions.className = 'floating-actions';
     floatActions.innerHTML = `
-      <a href="tel:+912240312345" class="btn-float-call" aria-label="Call Ashwini Logistics Helpdesk" title="Call Ashwini Logistics">
-        <svg class="icon" style="width: 20px; height: 20px;"><use href="#i-phone"/></svg>
+      <a href="tel:+912240312345" class="btn-float-call" data-tel="+91 22 4031 2345" aria-label="Call Ashwini Logistics Helpdesk" title="Call Ashwini Logistics">
+        <svg class="icon" style="width: 20px; height: 20px;" aria-hidden="true"><use href="#i-phone"/></svg>
       </a>
       <button type="button" class="btn-float-top" aria-label="Back to top of page" title="Back to top">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>
       </button>
     `;
     document.body.appendChild(floatActions);
-    floatTopBtn = floatActions.querySelector('.btn-float-top');
-    if (floatTopBtn) {
-      floatTopBtn.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: isReducedMotion ? 'auto' : 'smooth' });
-      });
-    }
+  }
+  const floatTopBtn = floatActions.querySelector('.btn-float-top');
+  if (floatTopBtn) {
+    floatTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: isReducedMotion ? 'auto' : 'smooth' });
+    });
   }
 
   /* --- 4. Scroll Reveal Engine with Staggered Cascades --- */
@@ -642,6 +641,24 @@ if (enquiryForm) {
     });
   }
 
+  /* --- A2. Collision Button Label Layering (Navbar Quote, CTAs, Track Now) --- */
+  function initCollisionButtons() {
+    const targets = document.querySelectorAll('.nav-quote, .button, .hero-track-pill .track-btn');
+    targets.forEach((btn) => {
+      if (btn.dataset.collisionInit === '1') return;
+      const children = [...btn.childNodes];
+      children.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== '') {
+          const span = document.createElement('span');
+          span.className = 'als-btn-label';
+          span.textContent = node.textContent.trim();
+          btn.replaceChild(span, node);
+        }
+      });
+      btn.dataset.collisionInit = '1';
+    });
+  }
+
   /* --- B. Sliding Nav Link Underlines (CleanMax a-15 / a-16) --- */
   function initNavUnderlines() {
     if (window.innerWidth <= 850) return;
@@ -747,9 +764,12 @@ if (enquiryForm) {
       return;
     }
 
+    const welcome = loader.querySelector('.als-loader-welcome');
     const logo = loader.querySelector('.als-loader-logo');
+    const company = loader.querySelector('.als-loader-company');
     const wrap = loader.querySelector('.als-loader-progress-wrap');
     const bar = loader.querySelector('.als-loader-progress');
+    const introEls = [welcome, logo, company, wrap].filter(Boolean);
 
     document.body.classList.add('als-scroll-locked');
     if (window.lenis) window.lenis.stop();
@@ -762,7 +782,7 @@ if (enquiryForm) {
     };
 
     // Safety unlock if tab backgrounded
-    const safetyTimer = setTimeout(finishLoader, 2400);
+    const safetyTimer = setTimeout(finishLoader, 2600);
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -771,10 +791,10 @@ if (enquiryForm) {
       }
     });
 
-    tl.to([logo, wrap], { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' })
-      .to(bar, { width: '100%', duration: 0.9, ease: 'power2.inOut' }, '-=0.1')
-      .to([logo, wrap], { opacity: 0, duration: 0.32, ease: 'power2.in' })
-      .to(loader, { opacity: 0, duration: 0.38, ease: 'power2.out' }, '-=0.1');
+    tl.to(introEls, { opacity: 1, y: 0, duration: 0.38, stagger: 0.07, ease: 'power2.out' })
+      .to(bar, { width: '100%', duration: 0.9, ease: 'power2.inOut' }, '-=0.12')
+      .to(introEls, { opacity: 0, duration: 0.3, ease: 'power2.in' })
+      .to(loader, { opacity: 0, duration: 0.36, ease: 'power2.out' }, '-=0.1');
   }
 
   /* --- E. Custom Difference / Accent Cursor (MouseFollower Clone) --- */
@@ -1292,6 +1312,7 @@ if (enquiryForm) {
 
   function bootCleanMaxMotion() {
     initDualButtonIcons();
+    initCollisionButtons();
     initNavUnderlines();
     initLenis();
     initPreloader();
